@@ -1,8 +1,224 @@
-ComicOriha サポート
-自分の漫画を、好きな本棚で。
-本棚のメニューから端末の本を追加するか、SMB・FTP・WebDAVで接続します。NASのフォルダを本棚として登録すると、表紙を並べ、本体を必要なときに取得できます。
-接続できない場合は、アドレス、共有名・パス、ユーザー名、パスワード、共有権限を確認してください。ローカルNASではiOS設定でローカルネットワークへのアクセスを許可します。NASの認証情報を変更したときは、本棚設定の接続情報を編集してください。
-青の付箋は最後に読んだ本の位置、オレンジは自分で付けた付箋です。読書メニューから付箋を付けられます。
-設定 → 共通 → 使い方ガイドから、同梱の架空サンプルを試せます。本体の削除・キャッシュクリア後には再取得が必要です。NASから削除された本は、本棚更新で保存本体も削除される場合があります。元ファイルは別途バックアップしてください。
-お問い合わせ：ken.developer.jp@gmail.com
-アプリのバージョン、端末、iOS、再現手順とエラー文をお知らせください。パスワードや他人の漫画ファイルは送らないでください。
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="ComicOrihaの使い方、NASへの接続、付箋、保存データについてのご案内とお問い合わせ。">
+  <title>サポート | ComicOriha</title>
+  <style>
+    :root {
+      --background: #f5f6f8;
+      --surface: #ffffff;
+      --text: #202b3b;
+      --muted: #596779;
+      --border: #dce2e9;
+      --accent: #285b86;
+      --soft: #eaf1f7;
+      --blue: #2368a3;
+      --blue-soft: #edf5ff;
+      --orange: #965016;
+      --orange-soft: #fff3e8;
+      --warning: #fff8e9;
+      --warning-text: #754d11;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 1.85;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 4px; overflow-wrap: anywhere; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .skip { position: absolute; top: -100px; left: 16px; z-index: 2; padding: 10px 16px; background: var(--surface); }
+    .skip:focus { top: 12px; }
+    .wrap { width: min(100% - 40px, 960px); margin-inline: auto; }
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 28px; }
+    .brand { font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
+    .header-label { color: var(--muted); font-size: 13px; }
+    .hero { padding: 28px 0 30px; }
+    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .14em; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); line-height: 1.4; letter-spacing: -.03em; }
+    .lead { margin: 16px 0 0; color: var(--muted); max-width: 650px; }
+    .jump-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 30px; }
+    .jump-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: 14px; }
+    .jump-links a:hover { background: var(--soft); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .card { min-width: 0; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .wide { grid-column: 1 / -1; }
+    .section-label { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .09em; }
+    h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.5; letter-spacing: -.02em; }
+    h3 { margin: 24px 0 8px; font-size: 16px; }
+    p { margin: 0 0 14px; }
+    p:last-child { margin-bottom: 0; }
+    ul, ol { margin: 0; padding-left: 1.4em; }
+    li { padding-left: 4px; }
+    li + li { margin-top: 9px; }
+    .steps li::marker { color: var(--accent); font-weight: 750; }
+    .protocols { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0; }
+    .tag { padding: 3px 11px; border-radius: 7px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .note { margin-top: 20px; padding: 16px 18px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 12px 12px 0; font-size: 14px; }
+    .bookmark { display: flex; align-items: flex-start; gap: 13px; padding: 16px; border-radius: 14px; }
+    .bookmark + .bookmark { margin-top: 12px; }
+    .bookmark.blue { background: var(--blue-soft); }
+    .bookmark.orange { background: var(--orange-soft); }
+    .bookmark-mark { flex: 0 0 15px; width: 15px; height: 25px; margin-top: 3px; border-radius: 3px 3px 0 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+    .blue .bookmark-mark { background: var(--blue); }
+    .orange .bookmark-mark { background: var(--orange); }
+    .bookmark strong { display: block; margin-bottom: 3px; }
+    .bookmark p { margin: 0; font-size: 14px; }
+    .path { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 16px 0; padding: 12px 14px; background: var(--soft); border-radius: 12px; font-size: 14px; font-weight: 650; }
+    .path .arrow { color: var(--muted); font-weight: 400; }
+    .warning { margin-top: 18px; padding: 17px 18px; border-radius: 14px; background: var(--warning); color: var(--warning-text); font-size: 14px; }
+    .warning strong { display: block; margin-bottom: 6px; }
+    .contact { margin-top: 24px; }
+    .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 8px 0 12px; padding: 11px 22px; background: var(--accent); color: #fff; border-radius: 12px; font-weight: 650; text-decoration: none; }
+    .button:hover { filter: brightness(1.12); }
+    .email { font-size: 14px; }
+    .contact-list { font-size: 14px; }
+    .privacy-note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 28px 40px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 680px) {
+      .grid, .contact-layout { grid-template-columns: minmax(0, 1fr); }
+      .grid { gap: 16px; }
+      .card { padding: 22px; }
+      .hero { padding-top: 16px; }
+      .contact-layout { gap: 20px; }
+      .site-header { padding-block: 22px; }
+      h2 { font-size: 20px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #10161e; --surface: #1a2330; --text: #eef2f8;
+        --muted: #b0bdce; --border: #344153; --accent: #a0c8ee; --soft: #243448;
+        --blue: #82baff; --blue-soft: #1e3249;
+        --orange: #ffba79; --orange-soft: #392c23;
+        --warning: #352d1f; --warning-text: #f4d399;
+      }
+      .button { background: #a0c8ee; color: #102236; }
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      .wrap { width: 100%; }
+      .jump-links, .skip { display: none; }
+      .grid, .contact-layout { display: block; }
+      .card { break-inside: avoid; margin-bottom: 16px; border-color: #bbb; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header wrap">
+    <span class="brand">ComicOriha</span>
+    <span class="header-label">使い方とお問い合わせ</span>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="hero">
+      <p class="eyebrow">SUPPORT</p>
+      <h1>ComicOriha サポート</h1>
+      <p class="lead">自分の漫画を、好きな本棚で。<br>本の追加からNASへの接続まで、基本の使い方をご案内します。</p>
+    </div>
+
+    <nav class="jump-links" aria-label="ページ内メニュー">
+      <a href="#start">本を追加する</a>
+      <a href="#connection">接続できないとき</a>
+      <a href="#bookmarks">付箋の使い方</a>
+      <a href="#data">ガイド・保存データ</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+
+    <div class="grid">
+      <section id="start" class="card" aria-labelledby="start-title">
+        <p class="section-label">GETTING STARTED</p>
+        <h2 id="start-title">本を追加する</h2>
+        <ol class="steps">
+          <li>本棚のメニューを開きます。</li>
+          <li>端末に保存した本を追加するか、NASへ接続します。</li>
+          <li>NASのフォルダを本棚として登録すると、表紙を並べ、本体を必要なときに取得できます。</li>
+        </ol>
+        <div class="protocols" aria-label="対応する接続方法">
+          <span class="tag">SMB</span><span class="tag">FTP</span><span class="tag">WebDAV</span>
+        </div>
+      </section>
+
+      <section id="connection" class="card" aria-labelledby="connection-title">
+        <p class="section-label">CONNECTION</p>
+        <h2 id="connection-title">NASに接続できないとき</h2>
+        <p>まずは、以下の接続情報をご確認ください。</p>
+        <ul>
+          <li>アドレス</li>
+          <li>共有名・パス</li>
+          <li>ユーザー名・パスワード</li>
+          <li>NAS側の共有権限</li>
+        </ul>
+        <div class="note">ローカルNASでは、iOSの設定でComicOrihaの<strong>ローカルネットワークへのアクセス</strong>を許可してください。</div>
+        <h3>NASの認証情報を変更した場合</h3>
+        <p>本棚設定を開き、接続情報を編集してください。</p>
+      </section>
+
+      <section id="bookmarks" class="card" aria-labelledby="bookmarks-title">
+        <p class="section-label">BOOKMARKS</p>
+        <h2 id="bookmarks-title">2色の付箋について</h2>
+        <div class="bookmark blue">
+          <span class="bookmark-mark" aria-hidden="true"></span>
+          <div><strong>青の付箋：最後に読んだ位置</strong><p>最後に読んだ本の読書位置を示します。</p></div>
+        </div>
+        <div class="bookmark orange">
+          <span class="bookmark-mark" aria-hidden="true"></span>
+          <div><strong>オレンジの付箋：自分で付ける目印</strong><p>任意のページに付ける付箋です。読書メニューから付けられます。</p></div>
+        </div>
+      </section>
+
+      <section id="data" class="card" aria-labelledby="data-title">
+        <p class="section-label">GUIDE &amp; DATA</p>
+        <h2 id="data-title">使い方ガイド・保存データ</h2>
+        <p>使い方ガイドでは、同梱の架空サンプルコミックを試せます。</p>
+        <div class="path" aria-label="設定、共通、使い方ガイドの順に開く">
+          <span>設定</span><span class="arrow" aria-hidden="true">›</span><span>共通</span><span class="arrow" aria-hidden="true">›</span><span>使い方ガイド</span>
+        </div>
+        <p>本体の削除・キャッシュクリア後には、データの再取得が必要です。</p>
+        <aside class="warning" aria-label="保存データについてのご注意">
+          <strong>元ファイルは別途バックアップしてください</strong>
+          NASから削除された本は、本棚更新で保存本体も削除される場合があります。
+        </aside>
+      </section>
+    </div>
+
+    <section id="contact" class="card contact" aria-labelledby="contact-title">
+      <p class="section-label">CONTACT</p>
+      <h2 id="contact-title">お問い合わせ</h2>
+      <div class="contact-layout">
+        <div>
+          <p>解決しない場合は、メールでお問い合わせください。</p>
+          <a class="button" href="mailto:ken.developer.jp@gmail.com?subject=ComicOriha%20%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールで問い合わせる</a>
+          <p class="email"><a href="mailto:ken.developer.jp@gmail.com">ken.developer.jp@gmail.com</a></p>
+        </div>
+        <div>
+          <p><strong>メールに記載いただきたい内容</strong></p>
+          <ul class="contact-list">
+            <li>アプリのバージョン</li>
+            <li>端末名・iOSのバージョン</li>
+            <li>問題が発生する操作・再現手順</li>
+            <li>表示されたエラー文</li>
+          </ul>
+        </div>
+      </div>
+      <p class="privacy-note">パスワードや他人の漫画ファイルは送らないでください。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© 2026 Shimizu Kenji</span>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </footer>
+</body>
+</html>
